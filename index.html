@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tặng cô bé một bông hồng 🌹</title>
+  <style>
+    /* ============================================================
+       TÙY CHỈNH MÀU SẮC (Sửa các mã màu tại đây nếu muốn đổi tông)
+       ============================================================ */
+    :root {
+      --bg-screen-1: #fbb6c8;       /* Nền hồng pastel màn hình 1 */
+      --bg-screen-2: #0b1226;       /* Nền xanh đêm màn hình 2 */
+      --card-bg: #ffffff;           /* Màu nền thẻ trắng màn hình 1 */
+      --text-screen-1: #3b2230;     /* Màu chữ câu hỏi màn hình 1 */
+      --text-screen-2: #fceef3;     /* Màu chữ lời nhắn màn hình 2 */
+
+      --btn-yes-start: #22c55e;     /* Màu nút "Có" (xanh lá) */
+      --btn-yes-end: #16a34a;
+      --btn-no-start: #ef4444;      /* Màu nút "Không" (đỏ) */
+      --btn-no-end: #dc2626;
+
+      --rose-glow: rgba(255, 62, 108, 0.72);   /* Ánh sáng phát ra từ bông hồng */
+      --particle-pink: #ff8fb8;                /* Màu đốm sáng hồng bay lên */
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-screen-1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-screen-1);
+      transition: background-color 1.5s ease-in-out;
+      overflow: hidden;
+    }
+
+    body.night-mode {
+      background-color: var(--bg-screen-2);
+      overflow-y: auto;
+    }
+
+    /* Lớp ánh sáng đêm mờ ảo cho màn hình 2 */
+    .night-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(190, 24, 68, 0.22) 0%, rgba(11, 18, 38, 0) 56%),
+        radial-gradient(circle at 20% 20%, rgba(110, 140, 255, 0.1) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(255, 118, 168, 0.08) 0%, transparent 50%);
+      z-index: 0;
+    }
+
+    body.night-mode .night-backdrop {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       MÀN HÌNH 1: CÂU HỎI
+       ============================================================ */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top))
+               max(16px, env(safe-area-inset-right))
+               max(20px, env(safe-area-inset-bottom))
+               max(16px, env(safe-area-inset-left));
+    }
+
+    #screen1 {
+      z-index: 10;
+      transition: opacity 0.85s ease, transform 0.85s ease, visibility 0.85s ease;
+    }
+
+    #screen1.fade-out {
+      opacity: 0;
+      transform: scale(0.95);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .question-card {
+      width: min(92vw, 390px);
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: clamp(26px, 6vw, 38px) clamp(20px, 5vw, 32px);
+      text-align: center;
+      box-shadow:
+        0 18px 45px rgba(152, 46, 82, 0.18),
+        0 4px 12px rgba(152, 46, 82, 0.08);
+      animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .illustration-wrap {
+      width: clamp(118px, 32vw, 148px);
+      height: clamp(118px, 32vw, 148px);
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff4f7, #fde0e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 10px rgba(235, 114, 152, 0.16);
+      overflow: hidden;
+    }
+
+    .bear-emoji {
+      font-size: clamp(3.1rem, 11vw, 4rem);
+      line-height: 1;
+      user-select: none;
+      display: inline-block;
+      animation: gentleBob 2.8s ease-in-out infinite;
+    }
+
+    .bear-image {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .question-text {
+      font-size: clamp(1.25rem, 5.2vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text-screen-1);
+      margin-bottom: 26px;
+      word-break: break-word;
+    }
+
+    .button-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 52px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      min-width: 112px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: clamp(1rem, 4vw, 1.08rem);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(59, 34, 48, 0.45);
+      outline-offset: 3px;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, var(--btn-yes-start), var(--btn-yes-end));
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.34);
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 11px 24px rgba(22, 163, 74, 0.42);
+    }
+
+    .btn-yes:active {
+      transform: scale(0.97);
+    }
+
+    .btn-no {
+      background: linear-gradient(135deg, var(--btn-no-start), var(--btn-no-end));
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Trạng thái nút "Không" khi đã nhảy tự do trong màn hình */
+    .btn-no.dodging {
+      position: fixed;
+      z-index: 40;
+      margin: 0;
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.5s ease;
+    }
+
+    .btn-no.hidden-btn {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* ============================================================
+       MÀN HÌNH 2: BÔNG HỒNG TRONG LỒNG KÍNH
+       ============================================================ */
+    #screen2 {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      min-height: 100dvh;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 1.3s ease 0.35s, visibility 1.3s ease 0.35s;
+      justify-content: center;
+      gap: clamp(14px, 3vh, 26px);
+      padding-top: max(60px, calc(env(safe-area-inset-top) + 46px));
+      padding-bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    }
+
+    #screen2.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Đốm sáng hồng bay lên khắp màn hình */
+    .particles-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 1.6s ease 0.4s;
+    }
+
+    body.night-mode .particles-layer {
+      opacity: 1;
+    }
+
+    .spark {
+      position: absolute;
+      bottom: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe4ef 0%, var(--particle-pink) 48%, rgba(255, 143, 184, 0) 74%);
+      box-shadow: 0 0 12px rgba(255, 130, 178, 0.7);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: floatUp var(--dur, 9s) linear var(--delay, 0s) infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.6);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--max-opacity, 0.78);
+      }
+      55% {
+        transform: translate3d(var(--drift, 24px), -55vh, 0) scale(1);
+        opacity: var(--max-opacity, 0.78);
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 24px) * -0.6), -110vh, 0) scale(0.5);
+        opacity: 0;
+      }
+    }
+
+    /* Các ngôi sao lấp lánh nhẹ trên nền xanh đêm */
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.25;
+      animation: twinkle var(--twinkle-dur, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.18;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.75;
+        transform: scale(1.25);
+      }
+    }
+
+    /* Nút bật/tắt âm thanh góc trên bên phải màn hình 2 */
+    .sound-toggle {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 210, 226, 0.28);
+      background: rgba(18, 28, 56, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.85);
+      transition: opacity 0.6s ease 0.9s, transform 0.25s ease, background-color 0.2s ease, visibility 0.6s ease 0.9s;
+    }
+
+    #screen2.active .sound-toggle {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .sound-toggle:hover {
+      background: rgba(34, 48, 92, 0.85);
+      transform: scale(1.06);
+    }
+
+    .sound-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .sound-toggle:focus-visible {
+      outline: 2px solid #ffb3cf;
+      outline-offset: 3px;
+    }
+
+    /* Khung lồng kính SVG */
+    .rose-stage {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(76vw, 280px);
+      max-width: 280px;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+    }
+
+    #screen2.active .rose-stage {
+      transform: translateY(0) scale(1);
+    }
+
+    .rose-svg {
+      width: 100%;
+      height: auto;
+      max-height: 50dvh;
+      overflow: visible;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Hiệu ứng phát sáng nhấp nháy nhẹ của bông hồng */
+    .rose-aura {
+      transform-origin: 160px 158px;
+      animation: auraPulse 3.2s ease-in-out infinite;
+    }
+
+    .rose-head-glow {
+      animation: roseGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% {
+        opacity: 0.52;
+        transform: scale(0.94);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.08);
+      }
+    }
+
+    @keyframes roseGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px var(--rose-glow))
+                drop-shadow(0 0 20px rgba(255, 36, 86, 0.35));
+      }
+      50% {
+        filter: drop-shadow(0 0 16px var(--rose-glow))
+                drop-shadow(0 0 34px var(--rose-glow));
+      }
+    }
+
+    /* Cánh hoa rơi chậm bên trong lồng kính */
+    .falling-petal {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .petal-1 {
+      animation: petalFall1 7.6s ease-in-out 0.8s infinite;
+    }
+
+    .petal-2 {
+      animation: petalFall2 8.8s ease-in-out 3.1s infinite;
+    }
+
+    .petal-3 {
+      animation: petalFall3 9.4s ease-in-out 5.4s infinite;
+    }
+
+    .petal-4 {
+      animation: petalFall1 8.2s ease-in-out 6.8s infinite;
+    }
+
+    @keyframes petalFall1 {
+      0% {
+        opacity: 0;
+        transform: translate(0px, 0px) rotate(0deg) scale(0.85);
+      }
+      12% {
+        opacity: 0.95;
+      }
+      38% {
+        transform: translate(-18px, 48px) rotate(-32deg) scale(0.95);
+      }
+      68% {
+        transform: translate(14px, 102px) rotate(24deg) scale(0.92);
+        opacity: 0.9;
+      }
+      92% {
+        transform: translate(-6px, 146px) rotate(-18deg) scale(0.86);
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate(-4px, 152px) rotate(-14deg) scale(0.82);
+        opacity: 0;
+      }
+    }
+
+    @keyframes petalFall2 {
+      0% {
+        opacity: 0;
+        transform: translate(0px, 0px) rotate(12deg) scale(0.8);
+      }
+      14% {
+        opacity: 0.92;
+      }
+      42% {
+        transform: translate(20px, 52px) rotate(40deg) scale(0.92);
+      }
+      74% {
+        transform: translate(-14px, 106px) rotate(-20deg) scale(0.88);
+        opacity: 0.85;
+      }
+      92% {
+        transform: translate(8px, 145px) rotate(18deg) scale(0.82);
+        opacity: 0.55;
+      }
+      100% {
+        transform: translate(10px, 150px) rotate(22deg) scale(0.78);
+        opacity: 0;
+      }
+    }
+
+    @keyframes petalFall3 {
+      0% {
+        opacity: 0;
+        transform: translate(0px, 0px) rotate(-10deg) scale(0.78);
+      }
+      14% {
+        opacity: 0.88;
+      }
+      46% {
+        transform: translate(-12px, 60px) rotate(28deg) scale(0.9);
+      }
+      78% {
+        transform: translate(12px, 118px) rotate(-30deg) scale(0.86);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translate(-4px, 150px) rotate(12deg) scale(0.8);
+        opacity: 0;
+      }
+    }
+
+    /* Hạt sáng li ti bên trong lồng kính */
+    .inner-glint {
+      animation: innerGlint 3.6s ease-in-out infinite;
+    }
+
+    .inner-glint-2 {
+      animation: innerGlint 4.2s ease-in-out 1.4s infinite;
+    }
+
+    .inner-glint-3 {
+      animation: innerGlint 3.1s ease-in-out 0.7s infinite;
+    }
+
+    @keyframes innerGlint {
+      0%, 100% {
+        opacity: 0.2;
+        transform: translateY(0px);
+      }
+      50% {
+        opacity: 0.95;
+        transform: translateY(-7px);
+      }
+    }
+
+    /* Lời nhắn phía dưới lồng kính */
+    .message-box {
+      position: relative;
+      z-index: 6;
+      width: min(90vw, 520px);
+      min-height: 4.5em;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    .message-text {
+      font-family: "Times New Roman", "Cambria", "Noto Serif", Times, serif;
+      font-size: clamp(1.08rem, 4.2vw, 1.32rem);
+      line-height: 1.78;
+      color: var(--text-screen-2);
+      letter-spacing: normal;
+      word-break: break-word;
+      text-shadow: 0 2px 14px rgba(255, 115, 160, 0.28);
+    }
+
+    #typedText {
+      white-space: pre-wrap;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      margin-left: 3px;
+      vertical-align: -0.14em;
+      background-color: #ff9ec2;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .typing-cursor.visible {
+      opacity: 1;
+      animation: cursorBlink 0.8s steps(2, start) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* Tối ưu màn hình nhỏ theo chiều ngang hoặc rất thấp */
+    @media (max-height: 620px) {
+      #screen2 {
+        gap: 10px;
+        padding-top: max(52px, calc(env(safe-area-inset-top) + 38px));
+      }
+
+      .rose-svg {
+        max-height: 44dvh;
+      }
+
+      .message-text {
+        font-size: clamp(0.95rem, 3.4vw, 1.12rem);
+        line-height: 1.62;
+      }
+    }
+
+    /* ============================================================
+       TÔN TRỌNG PREFERS-REDUCED-MOTION (Giảm chuyển động)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      body,
+      .night-backdrop,
+      #screen1,
+      #screen2,
+      .rose-stage,
+      .particles-layer,
+      .sound-toggle,
+      .btn,
+      .btn-no.dodging {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+      }
+
+      .question-card,
+      .bear-emoji,
+      .rose-aura,
+      .rose-head-glow,
+      .falling-petal,
+      .inner-glint,
+      .inner-glint-2,
+      .inner-glint-3,
+      .spark,
+      .star,
+      .typing-cursor.visible {
+        animation: none !important;
+      }
+
+      .falling-petal,
+      .spark {
+        display: none !important;
+      }
+
+      .rose-aura {
+        opacity: 0.65;
+      }
+
+      .rose-head-glow {
+        filter: drop-shadow(0 0 12px var(--rose-glow));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Lớp nền ánh sáng xanh đêm cho màn hình 2 -->
+  <div class="night-backdrop" aria-hidden="true"></div>
+
+  <!-- Lớp các đốm sáng hồng bay lên & sao đêm -->
+  <div class="particles-layer" id="particlesLayer" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       MÀN HÌNH 1: CÂU HỎI
+       ============================================================ -->
+  <main class="screen" id="screen1" aria-label="Câu hỏi tặng hoa">
+    <section class="question-card">
+      <div class="illustration-wrap">
+        <span class="bear-emoji" id="bearEmoji" role="img" aria-label="Gấu cầm hoa hồng">🐻🌹</span>
+        <img class="bear-image" id="bearImage" alt="Gấu cầm hoa hồng" />
+      </div>
+
+      <h1 class="question-text">Tặng cô bé một bông hồng nhé?</h1>
+
+      <div class="button-group" id="buttonGroup">
+        <button type="button" class="btn btn-yes" id="yesBtn">Có</button>
+        <button type="button" class="btn btn-no" id="noBtn">Không</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       MÀN HÌNH 2: BÔNG HỒNG PHÁT SÁNG TRONG LỒNG KÍNH
+       ============================================================ -->
+  <section class="screen" id="screen2" aria-label="Bông hồng tặng em" aria-hidden="true">
+    <button
+      type="button"
+      class="sound-toggle"
+      id="soundToggle"
+      aria-label="Tắt nhạc nền"
+      title="Bật / tắt âm thanh"
+    >🔊</button>
+
+    <div class="rose-stage">
+      <svg
+        class="rose-svg"
+        viewBox="0 0 320 400"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="Bông hồng đỏ phát sáng đặt trong lồng kính hình vòm"
+      >
+        <defs>
+          <!-- Vùng cắt bên trong lồng kính để cánh hoa rơi không tràn ra ngoài -->
+          <clipPath id="domeClip">
+            <path d="M 60 330 L 60 155 A 100 105 0 0 1 260 155 L 260 330 Z" />
+          </clipPath>
+
+          <!-- Vầng sáng đỏ hồng phía sau bông hoa -->
+          <radialGradient id="roseAuraGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff4d7e" stop-opacity="0.72" />
+            <stop offset="45%" stop-color="#d91648" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#0b1226" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Phản chiếu ánh đỏ lên mặt đế gỗ -->
+          <radialGradient id="baseReflectGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff4b78" stop-opacity="0.52" />
+            <stop offset="65%" stop-color="#b8143e" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#1a1226" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Gradient kính trong suốt -->
+          <linearGradient id="glassBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#d8ecff" stop-opacity="0.19" />
+            <stop offset="28%" stop-color="#ffffff" stop-opacity="0.05" />
+            <stop offset="72%" stop-color="#8bb8ff" stop-opacity="0.04" />
+            <stop offset="100%" stop-color="#c4dcff" stop-opacity="0.15" />
+          </linearGradient>
+
+          <linearGradient id="glassHighlightLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62" />
+            <stop offset="50%" stop-color="#d8ebff" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+          </linearGradient>
+
+          <linearGradient id="glassHighlightRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#d8ebff" stop-opacity="0.02" />
+          </linearGradient>
+
+          <!-- Gradient đế gỗ & viền vàng cổ điển -->
+          <linearGradient id="baseTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#221728" />
+            <stop offset="50%" stop-color="#3c2638" />
+            <stop offset="100%" stop-color="#1d1322" />
+          </linearGradient>
+
+          <linearGradient id="baseSideGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#170f1d" />
+            <stop offset="28%" stop-color="#332033" />
+            <stop offset="55%" stop-color="#482c42" />
+            <stop offset="82%" stop-color="#271828" />
+            <stop offset="100%" stop-color="#140c18" />
+          </linearGradient>
+
+          <linearGradient id="goldTrimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6b4e24" />
+            <stop offset="30%" stop-color="#d7b16a" />
+            <stop offset="52%" stop-color="#f6df9e" />
+            <stop offset="76%" stop-color="#b98f4a" />
+            <stop offset="100%" stop-color="#5d421e" />
+          </linearGradient>
+
+          <!-- Gradient cánh hoa hồng đỏ nhung -->
+          <linearGradient id="petalDark" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c9183e" />
+            <stop offset="100%" stop-color="#66071c" />
+          </linearGradient>
+
+          <linearGradient id="petalMid" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#ff3b6b" />
+            <stop offset="55%" stop-color="#d6133e" />
+            <stop offset="100%" stop-color="#7c0a24" />
+          </linearGradient>
+
+          <linearGradient id="petalBright" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#ff7a9c" />
+            <stop offset="45%" stop-color="#ef1d4d" />
+            <stop offset="100%" stop-color="#9b0d2c" />
+          </linearGradient>
+
+          <linearGradient id="petalFallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff5c86" />
+            <stop offset="100%" stop-color="#a80f32" />
+          </linearGradient>
+
+          <!-- Gradient cành và lá xanh -->
+          <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#174d35" />
+            <stop offset="55%" stop-color="#2c7a52" />
+            <stop offset="100%" stop-color="#123d2a" />
+          </linearGradient>
+
+          <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3a9464" />
+            <stop offset="100%" stop-color="#154730" />
+          </linearGradient>
+        </defs>
+
+        <!-- Bóng mềm dưới đế lồng kính -->
+        <ellipse cx="160" cy="368" rx="124" ry="18" fill="rgba(0, 0, 0, 0.52)" />
+
+        <!-- Vầng sáng phát ra từ bông hồng -->
+        <circle class="rose-aura" cx="160" cy="158" r="96" fill="url(#roseAuraGrad)" />
+
+        <!-- Đế gỗ hình bầu dục -->
+        <g id="pedestal">
+          <!-- Thân đế -->
+          <path d="M 46 336 L 46 356 C 46 372, 274 372, 274 356 L 274 336 Z" fill="url(#baseSideGrad)" />
+          <!-- Viền vàng trang trí phía dưới -->
+          <path d="M 46 352 C 46 368, 274 368, 274 352" fill="none" stroke="url(#goldTrimGrad)" stroke-width="2.5" opacity="0.85" />
+          <!-- Mặt trên của đế -->
+          <ellipse cx="160" cy="336" rx="114" ry="20" fill="url(#baseTopGrad)" />
+          <!-- Viền vàng miệng đế -->
+          <ellipse cx="160" cy="336" rx="112" ry="18.5" fill="none" stroke="url(#goldTrimGrad)" stroke-width="2" opacity="0.88" />
+          <!-- Mặt kính đặt lên đế -->
+          <ellipse cx="160" cy="334" rx="100" ry="14" fill="#181022" opacity="0.72" />
+          <!-- Phản chiếu ánh hồng trên mặt đế -->
+          <ellipse cx="160" cy="333" rx="84" ry="11" fill="url(#baseReflectGrad)" />
+        </g>
+
+        <!-- Vài cánh hoa đã rụng nằm trên đế bên trong lồng kính -->
+        <g id="fallenPetals" opacity="0.92">
+          <path d="M 108 332 C 114 326, 128 327, 130 334 C 124 339, 111 338, 108 332 Z" fill="url(#petalDark)" />
+          <path d="M 192 330 C 199 324, 212 326, 214 333 C 206 338, 195 336, 192 330 Z" fill="url(#petalMid)" />
+          <path d="M 134 337 C 141 333, 152 334, 153 339 C 146 343, 137 342, 134 337 Z" fill="#a80f32" />
+        </g>
+
+        <!-- Cành, lá và bông hồng đỏ -->
+        <g id="enchantedRose">
+          <!-- Thân cành uốn lượn nhẹ -->
+          <path
+            d="M 160 198 C 156 232, 168 268, 158 332"
+            fill="none"
+            stroke="url(#stemGrad)"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <!-- Gai nhỏ trên cành -->
+          <path d="M 159 236 L 151 232 L 158 242 Z" fill="#1b593c" />
+          <path d="M 163 274 L 171 271 L 163 280 Z" fill="#1b593c" />
+          <path d="M 159 302 L 152 300 L 158 308 Z" fill="#184d34" />
+
+          <!-- Lá bên trái -->
+          <g>
+            <path
+              d="M 158 248 C 134 236, 106 244, 96 264 C 116 272, 144 268, 158 254 Z"
+              fill="url(#leafGrad)"
+            />
+            <path d="M 156 251 C 135 251, 116 256, 102 262" fill="none" stroke="#5cc48b" stroke-width="1.2" opacity="0.55" />
+          </g>
+
+          <!-- Lá bên phải -->
+          <g>
+            <path
+              d="M 162 272 C 186 258, 214 264, 224 282 C 204 292, 178 288, 162 278 Z"
+              fill="url(#leafGrad)"
+            />
+            <path d="M 164 275 C 184 274, 203 277, 218 281" fill="none" stroke="#5cc48b" stroke-width="1.2" opacity="0.55" />
+          </g>
+
+          <!-- Lá nhỏ gần đài hoa -->
+          <path
+            d="M 160 220 C 176 210, 195 212, 203 224 C 190 231, 172 229, 160 224 Z"
+            fill="url(#leafGrad)"
+            opacity="0.92"
+          />
+
+          <!-- Đài hoa xanh ôm lấy bông hồng -->
+          <path d="M 160 202 C 148 197, 138 196, 132 186 C 145 190, 153 192, 160 194 Z" fill="#216845" />
+          <path d="M 160 202 C 172 197, 182 196, 188 186 C 175 190, 167 192, 160 194 Z" fill="#216845" />
+          <ellipse cx="160" cy="197" rx="11" ry="8" fill="#1e5e3f" />
+
+          <!-- Bông hồng đỏ nhiều lớp phát sáng -->
+          <g class="rose-head-glow">
+            <!-- Cánh ngoài phía sau -->
+            <path d="M 160 194 C 122 190, 110 156, 128 132 C 144 126, 156 142, 160 162 Z" fill="url(#petalDark)" />
+            <path d="M 160 194 C 198 190, 210 156, 192 132 C 176 126, 164 142, 160 162 Z" fill="url(#petalDark)" />
+            <path d="M 132 138 C 142 110, 178 110, 188 138 C 178 158, 142 158, 132 138 Z" fill="url(#petalDark)" />
+
+            <!-- Lớp cánh giữa uốn cong mềm mại -->
+            <path d="M 160 195 C 128 192, 120 164, 134 142 C 148 138, 164 152, 166 176 Z" fill="url(#petalMid)" />
+            <path d="M 160 195 C 192 192, 200 164, 186 142 C 172 138, 156 152, 154 176 Z" fill="url(#petalMid)" />
+            <path d="M 136 150 C 138 122, 182 122, 184 150 C 174 172, 146 172, 136 150 Z" fill="url(#petalMid)" />
+
+            <!-- Lớp cánh trong rực sáng -->
+            <path d="M 160 190 C 138 186, 132 162, 144 144 C 156 142, 168 154, 168 176 Z" fill="url(#petalBright)" />
+            <path d="M 160 190 C 182 186, 188 162, 176 144 C 164 142, 152 154, 152 176 Z" fill="url(#petalBright)" />
+
+            <!-- Nụ xoáy trung tâm -->
+            <path
+              d="M 146 148 C 148 132, 172 132, 174 148 C 174 164, 146 164, 146 148 Z"
+              fill="#d6133e"
+            />
+            <path
+              d="M 150 147 C 152 136, 170 137, 169 149 C 168 158, 152 158, 153 148 C 154 142, 164 143, 163 149"
+              fill="none"
+              stroke="#ff9ab4"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              opacity="0.88"
+            />
+
+            <!-- Viền sáng mong manh trên mép cánh -->
+            <path d="M 134 144 C 142 132, 154 134, 159 141" fill="none" stroke="#ffb3c6" stroke-width="1.3" stroke-linecap="round" opacity="0.6" />
+            <path d="M 186 144 C 178 132, 166 134, 161 141" fill="none" stroke="#ffb3c6" stroke-width="1.3" stroke-linecap="round" opacity="0.6" />
+          </g>
+        </g>
+
+        <!-- Cánh hoa rơi chậm và hạt sáng bên trong lồng kính (được cắt gọn trong vòm kính) -->
+        <g clip-path="url(#domeClip)">
+          <path class="falling-petal petal-1" d="M 142 184 C 148 176, 157 179, 156 188 C 151 193, 142 190, 142 184 Z" fill="url(#petalFallGrad)" />
+          <path class="falling-petal petal-2" d="M 176 182 C 183 175, 191 180, 189 188 C 183 192, 175 189, 176 182 Z" fill="url(#petalFallGrad)" />
+          <path class="falling-petal petal-3" d="M 156 188 C 162 182, 170 185, 168 193 C 162 196, 155 193, 156 188 Z" fill="url(#petalMid)" />
+          <path class="falling-petal petal-4" d="M 132 178 C 138 172, 145 175, 144 182 C 139 186, 132 184, 132 178 Z" fill="url(#petalBright)" />
+
+          <!-- Hạt sáng lấp lánh quanh bông hoa -->
+          <circle class="inner-glint" cx="118" cy="144" r="2.2" fill="#ffd2e2" />
+          <circle class="inner-glint-2" cx="204" cy="138" r="1.9" fill="#ffb6d0" />
+          <circle class="inner-glint-3" cx="192" cy="212" r="1.7" fill="#ffe1ec" />
+          <circle class="inner-glint" cx="126" cy="206" r="1.6" fill="#ff9ec2" />
+        </g>
+
+        <!-- Lồng kính hình vòm -->
+        <g id="glassDome">
+          <!-- Núm kính tròn trên đỉnh vòm -->
+          <circle cx="160" cy="40" r="10" fill="url(#glassBodyGrad)" stroke="rgba(220, 238, 255, 0.55)" stroke-width="1.6" />
+          <circle cx="157" cy="37" r="3.2" fill="rgba(255, 255, 255, 0.65)" />
+
+          <!-- Vòm kính chính -->
+          <path
+            d="M 60 330 L 60 155 A 100 105 0 0 1 260 155 L 260 330"
+            fill="url(#glassBodyGrad)"
+            stroke="rgba(218, 236, 255, 0.45)"
+            stroke-width="2.2"
+          />
+
+          <!-- Đường bóng sáng uốn theo viền trái -->
+          <path
+            d="M 76 314 L 76 156 C 76 106, 108 72, 144 64"
+            fill="none"
+            stroke="url(#glassHighlightLeft)"
+            stroke-width="5.5"
+            stroke-linecap="round"
+          />
+          <path
+            d="M 88 188 L 88 156 C 88 124, 104 96, 128 84"
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.24)"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+
+          <!-- Đường bóng sáng nhẹ bên phải -->
+          <path
+            d="M 245 312 L 245 162 C 245 124, 228 96, 204 79"
+            fill="none"
+            stroke="url(#glassHighlightRight)"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+
+          <!-- Viền chân vòm kính ôm sát mặt đế -->
+          <path
+            d="M 60 330 C 60 344, 260 344, 260 330"
+            fill="none"
+            stroke="rgba(225, 240, 255, 0.48)"
+            stroke-width="2"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Lời nhắn đánh máy hiện dần dưới lồng kính -->
+    <div class="message-box">
+      <p class="message-text" aria-live="polite"><span id="typedText"></span><span class="typing-cursor" id="typingCursor" aria-hidden="true"></span></p>
+    </div>
+  </section>
+
+  <script>
+    /* ============================================================
+       PHẦN TÙY CHỈNH NHANH (Bạn chỉ cần sửa nội dung ở 3 biến dưới)
+       ============================================================ */
+
+    // 1. Lời nhắn sẽ hiện từng chữ dưới bông hồng (dùng \n để xuống dòng)
+    const MESSAGE =
+      "Như bông hồng nhỏ trong lồng kính này,\n" +
+      "tui muốn nâng niu và giữ trọn những điều dịu dàng nhất dành riêng cho cô bé.\n" +
+      "Cảm ơn cô bé đã đến, sưởi ấm và làm thế giới của tui trở nên rực rỡ hơn.";
+
+    // 2. Đường dẫn hoặc tên file nhạc nền (có thể dùng URL online hoặc file cùng thư mục)
+    const AUDIO_SRC = "https://res.cloudinary.com/drsjl5v1l/video/upload/v1797258517/Risk_It_All_mp3cut.net_mqqaoi.mp3";
+
+    // 3. Tên file ảnh gấu cầm hoa hồng (đặt cùng thư mục; nếu không có sẽ tự hiện 🐻🌹)
+    const IMAGE_SRC = "anh.png";
+
+    /* ============================================================
+       CẤU HÌNH CHI TIẾT (Có thể giữ nguyên)
+       ============================================================ */
+    const TARGET_VOLUME = 0.6;      // Âm lượng tối đa của nhạc nền (0.0 -> 1.0)
+    const FADE_IN_DURATION = 3000;  // Thời gian nhạc tăng dần (ms) = 3 giây
+    const MESSAGE_DELAY = 2400;     // Thời gian chờ trước khi chạy chữ (ms) = 2.4 giây
+    const TYPING_SPEED = 52;        // Tốc độ gõ mỗi ký tự (ms)
+
+    /* ============================================================
+       KHỞI TẠO PHẦN TỬ & TRẠNG THÁI
+       ============================================================ */
+    const screen1 = document.getElementById("screen1");
+    const screen2 = document.getElementById("screen2");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const bearEmoji = document.getElementById("bearEmoji");
+    const bearImage = document.getElementById("bearImage");
+    const soundToggle = document.getElementById("soundToggle");
+    const particlesLayer = document.getElementById("particlesLayer");
+    const typedTextEl = document.getElementById("typedText");
+    const typingCursorEl = document.getElementById("typingCursor");
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    let hasAccepted = false;
+    let noBtnHasDodged = false;
+    let lastDodgeTime = 0;
+
+    // Trạng thái âm thanh
+    let bgAudio = null;
+    let audioAvailable = true;
+    let isMuted = false;
+    let audioStarted = false;
+    let wasPlayingBeforeHide = false;
+    let fadeFrameId = null;
+
+    /* ============================================================
+       1. TỰ ĐỘNG HIỆN ẢNH anh.png NẾU CÓ, KHÔNG CÓ THÌ DÙNG 🐻🌹
+       ============================================================ */
+    function initBearIllustration() {
+      if (!IMAGE_SRC) return;
+
+      bearImage.addEventListener("load", () => {
+        if (bearImage.naturalWidth > 0) {
+          bearImage.style.display = "block";
+          bearEmoji.style.display = "none";
+        }
+      });
+
+      bearImage.addEventListener("error", () => {
+        bearImage.style.display = "none";
+        bearEmoji.style.display = "inline-block";
+      });
+
+      bearImage.src = IMAGE_SRC;
+    }
+
+    /* ============================================================
+       2. NÚT "KHÔNG" LUÔN NÉ NGƯỜI DÙNG & GIỮ AN TOÀN TRONG MÀN HÌNH
+       ============================================================ */
+    function getViewportSize() {
+      return {
+        width: document.documentElement.clientWidth || window.innerWidth,
+        height: document.documentElement.clientHeight || window.innerHeight
+      };
+    }
+
+    function moveNoButton(avoidX, avoidY) {
+      if (hasAccepted) return;
+
+      // Chuyển nút "Không" ra ngoài body để tọa độ fixed luôn chính xác tuyệt đối
+      if (!noBtnHasDodged) {
+        const currentRect = noBtn.getBoundingClientRect();
+        document.body.appendChild(noBtn);
+        noBtn.classList.add("dodging");
+        noBtn.style.left = currentRect.left + "px";
+        noBtn.style.top = currentRect.top + "px";
+        noBtnHasDodged = true;
+        // Ép trình duyệt áp dụng vị trí ban đầu trước khi trượt sang vị trí mới
+        void noBtn.offsetWidth;
+      }
+
+      const { width: vw, height: vh } = getViewportSize();
+      const btnWidth = noBtn.offsetWidth || 112;
+      const btnHeight = noBtn.offsetHeight || 48;
+      const margin = 16;
+
+      const maxLeft = Math.max(margin, vw - btnWidth - margin);
+      const maxTop = Math.max(margin, vh - btnHeight - margin);
+
+      const yesRect = yesBtn.getBoundingClientRect();
+      const currentRect = noBtn.getBoundingClientRect();
+
+      let bestLeft = margin;
+      let bestTop = margin;
+      let bestScore = -1;
+
+      // Thử nhiều vị trí ngẫu nhiên để tránh đè nút "Có" và tránh đứng ngay chỗ ngón tay/chuột
+      for (let i = 0; i < 24; i++) {
+        const candidateLeft = margin + Math.random() * Math.max(0, maxLeft - margin);
+        const candidateTop = margin + Math.random() * Math.max(0, maxTop - margin);
+
+        const overlapsYes =
+          candidateLeft < yesRect.right + 12 &&
+          candidateLeft + btnWidth > yesRect.left - 12 &&
+          candidateTop < yesRect.bottom + 12 &&
+          candidateTop + btnHeight > yesRect.top - 12;
+
+        const centerX = candidateLeft + btnWidth / 2;
+        const centerY = candidateTop + btnHeight / 2;
+
+        const distFromCurrent = Math.hypot(
+          centerX - (currentRect.left + btnWidth / 2),
+          centerY - (currentRect.top + btnHeight / 2)
+        );
+
+        const distFromPointer =
+          typeof avoidX === "number" && typeof avoidY === "number"
+            ? Math.hypot(centerX - avoidX, centerY - avoidY)
+            : distFromCurrent;
+
+        const score = (overlapsYes ? -500 : 0) + Math.min(distFromCurrent, 220) + Math.min(distFromPointer, 220);
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestLeft = candidateLeft;
+          bestTop = candidateTop;
+        }
+      }
+
+      noBtn.style.left = Math.round(Math.min(Math.max(margin, bestLeft), maxLeft)) + "px";
+      noBtn.style.top = Math.round(Math.min(Math.max(margin, bestTop), maxTop)) + "px";
+    }
+
+    function keepNoButtonInBounds() {
+      if (!noBtnHasDodged || hasAccepted) return;
+      const { width: vw, height: vh } = getViewportSize();
+      const btnWidth = noBtn.offsetWidth || 112;
+      const btnHeight = noBtn.offsetHeight || 48;
+      const margin = 16;
+
+      const currentLeft = parseFloat(noBtn.style.left) || margin;
+      const currentTop = parseFloat(noBtn.style.top) || margin;
+
+      const clampedLeft = Math.min(Math.max(margin, currentLeft), Math.max(margin, vw - btnWidth - margin));
+      const clampedTop = Math.min(Math.max(margin, currentTop), Math.max(margin, vh - btnHeight - margin));
+
+      noBtn.style.left = Math.round(clampedLeft) + "px";
+      noBtn.style.top = Math.round(clampedTop) + "px";
+    }
+
+    function handleNoDodge(event) {
+      if (hasAccepted) return;
+
+      const now = Date.now();
+      if (event.type === "touchstart") {
+        event.preventDefault();
+        lastDodgeTime = now;
+        const touch = event.touches && event.touches[0];
+        moveNoButton(touch ? touch.clientX : undefined, touch ? touch.clientY : undefined);
+        return;
+      }
+
+      if (event.type === "click") {
+        event.preventDefault();
+      }
+
+      // Tránh nhảy kép liên tiếp ngay sau touchstart
+      if (now - lastDodgeTime < 120) return;
+      lastDodgeTime = now;
+      moveNoButton(event.clientX, event.clientY);
+    }
+
+    noBtn.addEventListener("mouseenter", handleNoDodge);
+    noBtn.addEventListener("touchstart", handleNoDodge, { passive: false });
+    noBtn.addEventListener("click", handleNoDodge);
+
+    window.addEventListener("resize", keepNoButtonInBounds);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(keepNoButtonInBounds, 120);
+    });
+
+    /* ============================================================
+       3. ÂM THANH: TIẾNG "TING" (WEB AUDIO) & NHẠC NỀN FADE-IN
+       ============================================================ */
+    function playTingSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Âm chính (nốt Đô cao C6) + âm bồi dịu tạo cảm giác tiếng chuông pha lê
+        const oscMain = ctx.createOscillator();
+        const oscHarmonic = ctx.createOscillator();
+        const gainMain = ctx.createGain();
+        const gainHarmonic = ctx.createGain();
+
+        oscMain.type = "sine";
+        oscMain.frequency.setValueAtTime(1046.5, now);
+
+        oscHarmonic.type = "sine";
+        oscHarmonic.frequency.setValueAtTime(2093.0, now);
+
+        gainMain.gain.setValueAtTime(0.0001, now);
+        gainMain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+        gainMain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+        gainHarmonic.gain.setValueAtTime(0.0001, now);
+        gainHarmonic.gain.exponentialRampToValueAtTime(0.06, now + 0.012);
+        gainHarmonic.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+
+        oscMain.connect(gainMain);
+        oscHarmonic.connect(gainHarmonic);
+        gainMain.connect(ctx.destination);
+        gainHarmonic.connect(ctx.destination);
+
+        oscMain.start(now);
+        oscHarmonic.start(now);
+        oscMain.stop(now + 0.68);
+        oscHarmonic.stop(now + 0.38);
+
+        setTimeout(() => {
+          ctx.close().catch(() => {});
+        }, 900);
+      } catch (_) {
+        // Bỏ qua lặng lẽ nếu thiết bị không hỗ trợ Web Audio API
+      }
+    }
+
+    function cancelFadeIn() {
+      if (fadeFrameId !== null) {
+        cancelAnimationFrame(fadeFrameId);
+        fadeFrameId = null;
+      }
+    }
+
+    function fadeInAudio(durationMs, delayBeforeRiseMs) {
+      if (!bgAudio || !audioAvailable) return;
+      cancelFadeIn();
+
+      const startTime = performance.now();
+
+      function step(now) {
+        if (!bgAudio || isMuted || bgAudio.paused) {
+          fadeFrameId = null;
+          return;
+        }
+
+        const elapsed = now - startTime - delayBeforeRiseMs;
+        if (elapsed <= 0) {
+          bgAudio.volume = 0;
+          fadeFrameId = requestAnimationFrame(step);
+          return;
+        }
+
+        const progress = Math.min(elapsed / durationMs, 1);
+        // Đường cong mượt (ease-out) để âm lượng lên tự nhiên
+        const eased = 1 - Math.pow(1 - progress, 2);
+        try {
+          bgAudio.volume = Math.min(TARGET_VOLUME, Math.max(0, eased * TARGET_VOLUME));
+        } catch (_) {}
+
+        if (progress < 1) {
+          fadeFrameId = requestAnimationFrame(step);
+        } else {
+          fadeFrameId = null;
+        }
+      }
+
+      fadeFrameId = requestAnimationFrame(step);
+    }
+
+    function initBackgroundAudio() {
+      if (!AUDIO_SRC) return;
+      try {
+        bgAudio = new Audio(AUDIO_SRC);
+        bgAudio.loop = true;
+        bgAudio.preload = "auto";
+        bgAudio.volume = 0;
+
+        bgAudio.addEventListener("error", () => {
+          audioAvailable = false;
+          cancelFadeIn();
+        });
+      } catch (_) {
+        audioAvailable = false;
+      }
+    }
+
+    function startBackgroundMusic() {
+      if (!AUDIO_SRC) return;
+
+      try {
+        if (!bgAudio) {
+          initBackgroundAudio();
+        }
+        if (!bgAudio || !audioAvailable) return;
+
+        bgAudio.volume = 0;
+
+        // Gọi play() ngay trong sự kiện bấm nút "Có" để trình duyệt di động cho phép phát
+        const playPromise = bgAudio.play();
+        audioStarted = true;
+
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              if (!isMuted) {
+                // Giữ im 300ms để tiếng "ting" vang trước rồi nhạc nền mới fade-in 3 giây lên 0.6
+                fadeInAudio(FADE_IN_DURATION, 300);
+              }
+            })
+            .catch(() => {
+              // Không báo lỗi ra màn hình nếu file nhạc thiếu hoặc không tải được
+              audioAvailable = false;
+            });
+        } else {
+          fadeInAudio(FADE_IN_DURATION, 300);
+        }
+      } catch (_) {
+        audioAvailable = false;
+      }
+    }
+
+    function updateSoundButtonUI() {
+      soundToggle.textContent = isMuted ? "🔇" : "🔊";
+      soundToggle.setAttribute("aria-label", isMuted ? "Bật nhạc nền" : "Tắt nhạc nền");
+    }
+
+    soundToggle.addEventListener("click", () => {
+      isMuted = !isMuted;
+      updateSoundButtonUI();
+
+      if (!bgAudio || !audioAvailable) return;
+
+      if (isMuted) {
+        cancelFadeIn();
+        bgAudio.muted = true;
+        bgAudio.pause();
+      } else {
+        bgAudio.muted = false;
+        bgAudio.volume = 0;
+        bgAudio.play()
+          .then(() => fadeInAudio(900, 0))
+          .catch(() => {});
+      }
+    });
+
+    // Tạm dừng khi chuyển tab hoặc khóa màn hình, phát tiếp khi quay lại
+    document.addEventListener("visibilitychange", () => {
+      if (!audioStarted || !bgAudio || !audioAvailable) return;
+
+      if (document.hidden) {
+        wasPlayingBeforeHide = !bgAudio.paused && !isMuted;
+        cancelFadeIn();
+        bgAudio.pause();
+      } else if (wasPlayingBeforeHide && !isMuted) {
+        bgAudio.play()
+          .then(() => {
+            if (bgAudio.volume < TARGET_VOLUME) {
+              fadeInAudio(1200, 0);
+            }
+          })
+          .catch(() => {});
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (bgAudio && !bgAudio.paused) {
+        cancelFadeIn();
+        bgAudio.pause();
+      }
+    });
+
+    /* ============================================================
+       4. TẠO CÁC ĐỐM SÁNG HỒNG BAY LÊN & SAO TRỜI ĐÊM
+       ============================================================ */
+    function createNightParticles() {
+      const fragment = document.createDocumentFragment();
+      const isSmallScreen = window.innerWidth < 520;
+      const sparkCount = isSmallScreen ? 18 : 28;
+      const starCount = isSmallScreen ? 18 : 30;
+
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+        const size = (1 + Math.random() * 1.8).toFixed(1);
+        star.style.width = size + "px";
+        star.style.height = size + "px";
+        star.style.left = (Math.random() * 100).toFixed(2) + "%";
+        star.style.top = (Math.random() * 88).toFixed(2) + "%";
+        star.style.setProperty("--twinkle-dur", (2.8 + Math.random() * 3.8).toFixed(2) + "s");
+        star.style.setProperty("--twinkle-delay", (Math.random() * 4).toFixed(2) + "s");
+        fragment.appendChild(star);
+      }
+
+      for (let i = 0; i < sparkCount; i++) {
+        const spark = document.createElement("span");
+        spark.className = "spark";
+        const size = (4 + Math.random() * 7).toFixed(1);
+        spark.style.width = size + "px";
+        spark.style.height = size + "px";
+        spark.style.left = (4 + Math.random() * 92).toFixed(2) + "%";
+        spark.style.setProperty("--dur", (7 + Math.random() * 7.5).toFixed(2) + "s");
+        spark.style.setProperty("--delay", (-Math.random() * 11).toFixed(2) + "s");
+        spark.style.setProperty("--drift", ((Math.random() - 0.5) * 64).toFixed(1) + "px");
+        spark.style.setProperty("--max-opacity", (0.45 + Math.random() * 0.45).toFixed(2));
+        fragment.appendChild(spark);
+      }
+
+      particlesLayer.appendChild(fragment);
+    }
+
+    /* ============================================================
+       5. HIỆU ỨNG ĐÁNH MÁY LỜI NHẮN
+       ============================================================ */
+    function startTypewriterMessage() {
+      const normalizedMessage = MESSAGE.normalize("NFC");
+
+      // Nếu người dùng bật giảm chuyển động, hiện ngay toàn bộ lời nhắn nhẹ nhàng
+      if (prefersReducedMotion.matches) {
+        typedTextEl.textContent = normalizedMessage;
+        typingCursorEl.classList.remove("visible");
+        return;
+      }
+
+      const chars = Array.from(normalizedMessage);
+      let index = 0;
+      typedTextEl.textContent = "";
+      typingCursorEl.classList.add("visible");
+
+      function typeNext() {
+        if (index < chars.length) {
+          const ch = chars[index];
+          typedTextEl.textContent += ch;
+          index++;
+
+          // Ngắt nhịp tự nhiên hơn một chút ở dấu câu và xuống dòng
+          let pause = TYPING_SPEED;
+          if (ch === "\n") pause = 360;
+          else if (ch === "." || ch === "!" || ch === "?") pause = 280;
+          else if (ch === ",") pause = 160;
+
+          setTimeout(typeNext, pause);
+        } else {
+          // Tắt con trỏ nhấp nháy sau khi viết xong
+          setTimeout(() => {
+            typingCursorEl.classList.remove("visible");
+          }, 1400);
+        }
+      }
+
+      typeNext();
+    }
+
+    /* ============================================================
+       6. CHUYỂN TỪ MÀN HÌNH 1 SANG MÀN HÌNH 2 KHI BẤM "CÓ"
+       ============================================================ */
+    yesBtn.addEventListener("click", () => {
+      if (hasAccepted) return;
+      hasAccepted = true;
+
+      // 1) Phát tiếng "ting" ngắn + bắt đầu nhạc nền fade-in
+      playTingSound();
+      startBackgroundMusic();
+
+      // 2) Mờ dần màn hình 1 & ẩn nút "Không"
+      screen1.classList.add("fade-out");
+      screen1.setAttribute("aria-hidden", "true");
+      noBtn.classList.add("hidden-btn");
+      noBtn.setAttribute("aria-hidden", "true");
+      setTimeout(() => {
+        noBtn.style.display = "none";
+      }, 600);
+
+      // 3) Đổi nền từ hồng pastel sang xanh đêm (1.5s) và hiện màn hình 2
+      document.body.classList.add("night-mode");
+      screen2.classList.add("active");
+      screen2.setAttribute("aria-hidden", "false");
+
+      // 4) Sau 2.4 giây (hoặc ngay lập tức nếu giảm chuyển động), chạy lời nhắn từng chữ
+      const delay = prefersReducedMotion.matches ? 250 : MESSAGE_DELAY;
+      setTimeout(startTypewriterMessage, delay);
+    });
+
+    // Khởi chạy ban đầu
+    initBearIllustration();
+    initBackgroundAudio();
+    createNightParticles();
+    updateSoundButtonUI();
+  </script>
+</body>
+</html>
